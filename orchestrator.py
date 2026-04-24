@@ -492,6 +492,7 @@ def main():
 
 def process_message_for_telegram(message: str) -> dict:
     """Silent version of process_message() — returns result dict for Telegram."""
+    init_db()
     memory = load_memory()
 
     triage = run_triage(message, memory)

@@ -22,11 +22,14 @@ def _timestamp():
 
 
 def append_to_file(filename: str, content: str):
-    """Append a block of text to a memory file."""
+    """Append a block of text to a memory file, creating it if missing."""
     path = MEMORY / filename
+    MEMORY.mkdir(parents=True, exist_ok=True)
     if path.exists():
         existing = path.read_text(encoding="utf-8")
         path.write_text(existing + "\n" + content, encoding="utf-8")
+    else:
+        path.write_text(content, encoding="utf-8")
 
 
 def update_decision_log(event: str, agent: str, action: str, reason: str, status: str):

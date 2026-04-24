@@ -503,7 +503,10 @@ def load_memory():
 def load_crm():
     path = DATA / "crm.json"
     if path.exists():
-        return json.dumps(json.loads(path.read_text()), indent=2)
+        try:
+            return json.dumps(json.loads(path.read_text()), indent=2)
+        except (json.JSONDecodeError, ValueError):
+            return "{}"
     return "{}"
 
 

@@ -527,12 +527,14 @@ def call_claude(system_prompt, user_message, fast=False, max_tokens=2000):
         raw = raw.split("\n", 1)[1]
         if raw.endswith("```"):
             raw = raw.rsplit("```", 1)[0]
-    # Extract just the JSON object in case of extra text
     import re
     match = re.search(r'\{.*\}', raw, re.DOTALL)
     if match:
         raw = match.group(0)
-    return json.loads(raw)
+    try:
+        return json.loads(raw)
+    except (json.JSONDecodeError, ValueError):
+        return {"error": "Failed to parse model response", "raw": raw}
 
 
 def run_briefing_admin(message, admin_context):

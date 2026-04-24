@@ -125,7 +125,9 @@ def build_admin_context() -> str:
     # Pull open tasks from database
     conn = sqlite3.connect(DB, timeout=10)
     c = conn.cursor()
-    c.execute("SELECT created, task, priority, status FROM tasks WHERE status='open' ORDER BY priority DESC, created DESC LIMIT 30")
+    c.execute("""SELECT created, task, priority, status FROM tasks WHERE status='open'
+        ORDER BY CASE priority WHEN 'high' THEN 1 WHEN 'medium' THEN 2 WHEN 'low' THEN 3 ELSE 4 END,
+        created DESC LIMIT 30""")
     db_tasks = c.fetchall()
     c.execute("SELECT timestamp, category, urgency, message FROM events ORDER BY timestamp DESC LIMIT 10")
     recent_events = c.fetchall()

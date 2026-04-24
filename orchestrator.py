@@ -457,8 +457,8 @@ def print_menu():
     table = Table(show_header=False, box=None, padding=(0,1))
     table.add_column(style="bold yellow", width=4)
     table.add_column(style="white")
-    for k, (name, _) in SCENARIOS.items():
-        table.add_row(f"[{k}]", name)
+    for k, message in SCENARIOS.items():
+        table.add_row(f"[{k}]", k)
     table.add_row("[t]", "[dim]Show open tasks[/dim]")
     table.add_row("[h]", "[dim]Show event history[/dim]")
     table.add_row("[q]", "[dim]Quit[/dim]")
@@ -482,9 +482,9 @@ def main():
         elif choice.lower() == "h":
             show_history()
         elif choice in SCENARIOS:
-            name, message = SCENARIOS[choice]
-            console.print(f"\n[dim]Running scenario: {name}[/dim]")
-            process_message(message, scenario_key=name)
+            message = SCENARIOS[choice]
+            console.print(f"\n[dim]Running scenario: {choice}[/dim]")
+            process_message(message, scenario_key=choice)
         elif choice.strip():
             process_message(choice)
         else:

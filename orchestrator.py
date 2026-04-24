@@ -505,14 +505,18 @@ def process_message_for_telegram(message: str) -> dict:
     if category in ("sales", "complex") and next_agent == "sales_agent":
         agent_result = run_sales_agent(message, triage, memory)
     elif category == "admin":
-        agent_result = {"summary": "Admin request — handled by briefing agent."}
+        admin_context = build_admin_context()
+        agent_result = {"summary": "Admin request — handled by briefing agent.", "admin_context": admin_context}
     else:
         agent_result = run_customer_service_agent(message, triage, memory)
 
     if "error" in agent_result:
         return {"summary": f"❌ Agent error: {agent_result.get('error')}", "action": None}
 
-    briefing = run_manager_briefing(message, triage, agent_result)
+    if category == "admin" and "admin_context" in agent_result:
+        briefing = run_manager_briefing_admin(message, triage, agent_result["admin_context"])
+    else:
+        briefing = run_manager_briefing(message, triage, agent_result)
     log_event(message, triage, agent_result, briefing)
 
     open_task = agent_result.get("open_task") or agent_result.get("crm_update", {}).get("next_action")
